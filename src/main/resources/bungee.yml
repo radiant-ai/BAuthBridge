@@ -1,4 +1,5 @@
 name: BAuthBridge
 version: '${project.version}'
-main: fun.milkyway.bauthbridge.waterfall.BAuthBridgeWaterfall
+main: fun.milkyway.bauthbridge.proxy.BAuthBridgeProxy
 author: Radiant_Shiny
+description: Keeps players on the auth server until BaronessAuth logs them in, then routes them to their server.

@@ -1,0 +1,87 @@
+# BAuthBridge (proxy side). Server names are the keys of "servers:" in the proxy's config.yml.
+
+# Server where players log in or register (BaronessAuth). Keep it the only entry of the listener "priorities".
+auth-server: auth
+
+# Where a player goes right after registering (first-time players). Empty: default-server.
+first-join-server: survival
+
+# Where a returning player goes when they have no previous server yet. Empty: global-fallback.
+default-server: survival
+
+# Last resort for everyone; also the target of /lobby and /hub.
+global-fallback: lobby
+
+# Fallback per server: if the server on the left is down or refuses the player, the one on the right is tried next,
+# then its own fallback, and so on. After a chain ends, default-server and global-fallback are tried.
+# Example: event is closed -> survival; survival is down too -> lobby.
+fallbacks:
+  event: survival
+  creative: survival
+  build: survival
+  fishing: survival
+  survival: lobby
+
+# Previous servers that are never rejoined directly after login: the player starts at that server's fallback.
+excluded-previous-servers:
+  - event
+
+# A game server kicks an authorized player (restart, shutdown, /kick): send them to that server's fallback chain
+# instead of disconnecting them. The kick reason is shown in chat.
+redirect-on-kick: true
+
+status:
+  # Every server except the auth server is pinged this often, so routing knows instantly which servers are up.
+  ping-interval-ms: 3000
+  # A server that does not answer a status ping within this time is treated as down.
+  ping-timeout-ms: 1500
+  # A status older than this is refreshed with a fresh ping before a login is routed.
+  max-age-ms: 7000
+  # Treat a server whose ping reports online >= max players as unavailable.
+  skip-full-servers: false
+
+connect:
+  # TCP connect timeout for each attempt.
+  tcp-timeout-ms: 3000
+  # Until the target server accepts the login. Meanwhile the player is still on their previous server and is moved
+  # to the next candidate when this runs out (a server that accepts connections but hangs, e.g. a frozen main thread).
+  login-timeout-ms: 10000
+  # After the target accepted the login, until the player is in the world. This is the configuration phase: the
+  # player reads a resource-pack prompt, downloads the pack, answers a dialog. A client in this phase cannot be moved
+  # to another server, so when this runs out (or the server kicks them, e.g. a declined required pack) the player is
+  # disconnected with a message, and that server is skipped for them for failed-join-memory-minutes.
+  join-timeout-ms: 120000
+  # Longer limits for servers with a big resource pack.
+  join-timeout-per-server:
+    event: 300000
+  # Servers tried per routing run before giving up and disconnecting the player with a message.
+  max-attempts: 6
+  failed-join-memory-minutes: 10
+
+# MiniMessage (https://docs.advntr.dev/minimessage/format.html). Placeholders are listed per message.
+messages:
+  # <server>
+  connected-first-join: "<green>Добро пожаловать! Вы на сервере <white><server></white>.</green>"
+  # <server>
+  connected-previous: "<green>С возвращением! Вы на сервере <white><server></white>.</green>"
+  # <server>
+  connected: "<green>Вы на сервере <white><server></white>.</green>"
+  # <server> <wanted>
+  connected-fallback: "<yellow>Сервер <white><wanted></white> сейчас недоступен, поэтому вы на сервере <white><server></white>.</yellow>"
+  # <server>
+  join-failed: "<red>Не удалось войти на сервер <white><server></white>. Перезайдите: вас отправят на запасной сервер.</red>"
+  no-server-available: "<red>Сейчас не получается подключить вас ни к одному серверу. Попробуйте зайти чуть позже.</red>"
+  auth-server-disallowed: "<red>Вы уже вошли в игру: на сервер авторизации вернуться нельзя.</red>"
+  # <from> <server> <reason>
+  kicked-redirect: "<yellow>Сервер <white><from></white> отключил вас: <reason><reset><yellow><newline>Переносим на <white><server></white>…</yellow>"
+  # <from> <server>
+  server-down-redirect: "<yellow>Сервер <white><from></white> недоступен, переносим на <white><server></white>…</yellow>"
+  admin-usage: "<gray>/bauthbridge status | reset [игрок или UUID]</gray>"
+  reset-usage: "<gray>/resetserver [игрок или UUID]</gray>"
+  # <player>
+  reset-done: "<green>Сервер для входа игрока <white><player></white> сброшен.</green>"
+  # <player>
+  reset-nothing: "<gray>У игрока <white><player></white> не было сохранённого сервера.</gray>"
+  # <server> <online> <max> <age> <fallback>
+  status-line-up: "<green>●</green> <white><server></white> <gray><online>/<max>, проверен <age> с назад, запасной: <fallback></gray>"
+  status-line-down: "<red>●</red> <white><server></white> <gray>не отвечает, проверен <age> с назад, запасной: <fallback></gray>"
