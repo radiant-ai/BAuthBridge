@@ -102,6 +102,6 @@ side only. The Paper side must not use Adventure.
 
 ## Testing
 
-Local rig `D:/minecraft_dev/auth-test/net26`: BungeeCord master, Paper 26.3 auth/lobby/survival/event, `rp` (required
+Local rig `D:/minecraft_dev/rigs/auth-test/net26`: BungeeCord master, Paper 26.3 auth/lobby/survival/event, `rp` (required
 resource pack), fake backends `hangsilent`/`hanglogin`/`hangconfig`, MariaDB in docker, a mineflayer client that
 solves the antibot challenges, and the `album-probe` real 26.3 client. See its README.
